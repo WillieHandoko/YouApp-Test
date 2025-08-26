@@ -1,0 +1,40 @@
+version: "3.9"
+services:
+  mongo:
+    image: mongo:7
+    container_name: youapp_mongo
+    ports: ["27017:27017"]
+    volumes:
+      - mongo_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: youapp
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: youapp_rabbit
+    ports: ["5672:5672", "15672:15672"]
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: youapp_api
+    env_file: .env
+    depends_on: [mongo, rabbitmq]
+    ports: ["3000:3000"]
+    command: ["npm","run","start:dev"]
+
+  chat-service:
+    build: ./chat-service
+    container_name: youapp_chat
+    env_file: .env
+    depends_on: [mongo, rabbitmq]
+    command: ["npm","run","start:dev"]
+
+  notification-service:
+    build: ./notification-service
+    container_name: youapp_notify
+    env_file: .env
+    depends_on: [rabbitmq]
+    command: ["npm","run","start:dev"]
+
+volumes:
+  mongo_data:
